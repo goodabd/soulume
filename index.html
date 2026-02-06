@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>算了么 · SOULUME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+        "Microsoft YaHei", Arial, sans-serif;
+      background: #f7f7f7;
+      color: #1f2937;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .logo {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #b91c1c, #7c2d12);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+    h1 {
+      margin: 8px 0 4px;
+      font-size: 28px;
+      letter-spacing: 2px;
+    }
+    .subtitle {
+      color: #6b7280;
+      font-size: 14px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    }
+    .input-group textarea {
+      width: 100%;
+      min-height: 80px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      padding: 12px;
+      font-size: 15px;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+    .btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #111827;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: #000;
+    }
+    .result-section h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+    .result-title {
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    .result-desc {
+      color: #374151;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .hidden {
+      display: none;
+    }
+    .footer {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 12px;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">算</div>
+      <h1>算了么</h1>
+      <div class="subtitle">SOULUME · 一算即明，一念即松</div>
+    </div>
+
+    <div class="card input-group">
+      <textarea id="question" placeholder="请输入你此刻想询问的事情……"></textarea>
+      <button class="btn" onclick="startDivination()">开始占问</button>
+    </div>
+
+    <div id="results" class="hidden">
+      <div class="card result-section" id="asakusa"></div>
+      <div class="card result-section" id="zhouyi"></div>
+      <div class="card result-section" id="tarot"></div>
+      <div class="card result-section" id="summary"></div>
+    </div>
+
+    <div class="footer">© SOULUME · 算了么</div>
+  </div>
+
+  <script>
+    const asakusaSigns = [
+      {
+        title: "大吉",
+        short: "运势通达，诸事顺遂",
+        desc: "此签象征当前局势整体向好，只要顺势而为，不必多虑。"
+      },
+      {
+        title: "吉",
+        short: "稳中有进，宜耐心",
+        desc: "结果虽非立刻显现，但方向正确，坚持即可见成效。"
+      },
+      {
+        title: "末吉",
+        short: "结果尚可，心态为重",
+        desc: "事情本身无大碍，但需调整期待，切忌急躁。"
+      },
+      {
+        title: "凶",
+        short: "暂宜观望，勿强求",
+        desc: "当前不利因素较多，顺其自然反而能减少损耗。"
+      }
+    ];
+
+    const zhouyiGua = [
+      {
+        title: "乾为天",
+        short: "自强不息",
+        desc: "主动出击，承担责任，是当前局面的关键。"
+      },
+      {
+        title: "坤为地",
+        short: "以柔克刚",
+        desc: "顺势配合，耐心承载，结果将自然显现。"
+      },
+      {
+        title: "水火既济",
+        short: "阶段完成",
+        desc: "事情已进入收尾期，需谨慎维持成果。"
+      },
+      {
+        title: "风山渐",
+        short: "循序渐进",
+        desc: "不宜跳跃式决策，稳步推进才是正道。"
+      }
+    ];
+
+    const tarotCards = [
+      {
+        title: "太阳（正位）",
+        short: "光明与成功",
+        desc: "整体趋势积极，信心和行动将带来好结果。"
+      },
+      {
+        title: "节制（正位）",
+        short: "平衡与耐心",
+        desc: "当前最重要的是控制节奏，避免极端选择。"
+      },
+      {
+        title: "隐者（正位）",
+        short: "内省与思考",
+        desc: "暂缓外部行动，先厘清内心真正需求。"
+      },
+      {
+        title: "倒吊人（正位）",
+        short: "换个角度",
+        desc: "牺牲短期利益，有助于长期发展。"
+      }
+    ];
+
+    function randomPick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function startDivination() {
+      const question = document.getElementById("question").value.trim();
+      if (!question) {
+        alert("请先输入你想询问的事情。");
+        return;
+      }
+
+      const a = randomPick(asakusaSigns);
+      const z = randomPick(zhouyiGua);
+      const t = randomPick(tarotCards);
+
+      document.getElementById("asakusa").innerHTML = `
+        <h3>抽签 · 浅草寺</h3>
+        <div class="result-title">${a.title}｜${a.short}</div>
+        <div class="result-desc">${a.desc}</div>
+      `;
+
+      document.getElementById("zhouyi").innerHTML = `
+        <h3>卜卦 · 周易</h3>
+        <div class="result-title">${z.title}｜${z.short}</div>
+        <div class="result-desc">${z.desc}</div>
+      `;
+
+      document.getElementById("tarot").innerHTML = `
+        <h3>塔罗 · Tarot</h3>
+        <div class="result-title">${t.title}｜${t.short}</div>
+        <div class="result-desc">${t.desc}</div>
+      `;
+
+      document.getElementById("summary").innerHTML = `
+        <h3>综合判断与建议</h3>
+        <div class="result-desc">
+          三种占问体系的结果整体趋于一致：当前局势并非极端好或坏，
+          更关键的是你的心态与节奏。<br /><br />
+          <strong>建议：</strong>在不勉强自己的前提下，继续推进，
+          同时为变化预留空间。若犹豫不决，不妨先算了。
+        </div>
+      `;
+
+      document.getElementById("results").classList.remove("hidden");
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
